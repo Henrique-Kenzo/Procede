@@ -13,7 +13,7 @@ As camisas e calças clássicas funcionam em qualquer corpo R15, inclusive nos c
 1. Entre em create.roblox.com → **Creations** → **Avatar Items** → **Classic Shirts** → Upload.
 2. Envie `aranha-volt-camisa.png`. Depois faça o mesmo em **Classic Pants** com `aranha-volt-calca.png`.
 3. Para vestir no seu avatar, o item precisa ser publicado no Marketplace. O Roblox cobra uma taxa em Robux por item publicado (confira o valor atual na tela de envio).
-4. No editor de avatar: escolha um corpo R15 todo em **azul-noite (#232A46)**, vista a camisa e a calça.
+4. No editor de avatar: escolha um corpo R15 todo em **preto (#16171D)**, vista a camisa e a calça.
 5. Rosto/máscara: escolha uma cabeça lisa e um rosto escuro ou sem expressão no catálogo. O decal da máscara não vira item de avatar.
 
 ## Usar de graça dentro do seu jogo (Roblox Studio)
