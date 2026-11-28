@@ -23,3 +23,12 @@ As camisas e calças clássicas funcionam em qualquer corpo R15, inclusive nos c
 
 ## O que não está incluído
 Roupa 3D em camadas (layered clothing) e corpos novos exigem modelagem 3D no Blender com "cages" — não fazem parte destes arquivos.
+
+## Modelo 3D (`aranha-volt.glb`)
+Boneco 3D da Aranha Volt (corpo R15 com mãos e dedos), já com a textura dentro do arquivo. `aranha-volt-textura.png` é a mesma textura separada, caso precise.
+
+1. No Roblox Studio: aba **Home** (ou **Avatar**) → **Import 3D** → escolha `aranha-volt.glb`.
+2. Na janela de importação, confira a prévia e clique em **Import**. Ele entra no jogo como um **Model** com 33 peças (cabeça, tronco, braços, mãos, dedos, pernas).
+3. Se ficar pequeno, selecione o Model e use **Scale** — ou ajuste a escala na janela de importação.
+
+Isso serve como estátua, NPC ou decoração no seu jogo. Para virar o corpo jogável do seu avatar ele precisaria ser rigado (ossos) — o Studio tem a ferramenta **Avatar Setup** para isso, mas ela exige um modelo preparado para avatar e não foi testada com este arquivo.
