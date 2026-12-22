@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>O Erro Minúsculo #1</title>
+<style>
+@font-face{font-family:AB;src:url(fonts/archivo-black-latin-400-normal.woff2)}
+@font-face{font-family:A7;src:url(fonts/archivo-latin-700-normal.woff2)}
+body{margin:0;background:#000}canvas{display:block}
+</style><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Tudo é função pura do tempo: draw(t) desenha o quadro do segundo t.
+const W=1080,H=1920,DUR=42,X0=80;
+const PAPER='#F4CFB2',INK='#1C1411',RED='#E2341D';
+const g=document.getElementById('c').getContext('2d');
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,b)=>cl((t-a)/(b-a)),mix=(a,b,k)=>a+(b-a)*k;
+const out=k=>1-Math.pow(1-k,4),io=k=>k<.5?8*k**4:1-Math.pow(-2*k+2,4)/2;
+const rnd=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
+const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g,'.');
+function T(s,x,y,size,col,f='AB',al='left'){g.font=size+'px '+f;g.fillStyle=col;g.textAlign=al;g.textBaseline='alphabetic';g.fillText(s,x,y)}
+function R(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+// dígitos em células fixas, para o contador não tremer
+function digits(s,x,y,size,col,cell){for(const ch of s){const w=ch===':'?cell*.5:cell;T(ch,x+w/2,y,size,col,'AB','center');x+=w}}
+
+const CAPS=[
+[0,2.1,'Esta empresa perdeu 460 milhões de dólares'],[2.1,3.9,'em 45 minutos.'],
+[4,5.4,'Não foi hacker.'],[5.4,6.8,'Não foi golpe.'],[6.9,9.3,'Foi um servidor esquecido.'],
+[9.5,12,'Em 2012, a Knight Capital atualizou'],[12,13.9,'seu sistema de compra e venda de ações.'],[13.9,15.5,'Eram oito servidores.'],[15.5,18.4,'O código novo chegou em sete.'],
+[18.5,19.8,'Ninguém conferiu.'],[19.8,22.4,'O sistema mandou 97 e-mails de alerta.'],[22.4,23.9,'Ninguém agiu.'],
+[24,25.2,'A bolsa abriu.'],[25.2,27.4,'O oitavo servidor acordou um código antigo.'],[27.4,29.6,'Para atender 212 pedidos,'],[29.6,32.4,'ele disparou mais de 4 milhões de ordens.'],
+[32.5,34.2,'45 minutos depois,'],[34.2,36.4,'460 milhões de dólares a menos.'],[36.4,39.4,'Tudo porque um servidor ficou para trás.'],[39.7,42,'E foi assim que...']];
+function caption(t){
+  const c=CAPS.find(c=>t>=c[0]&&t<c[1]);if(!c)return;
+  g.font='60px A7';let lines=[c[2]];const ws=c[2].split(' ');
+  if(g.measureText(c[2]).width>740){let best=1e9; // duas linhas o mais equilibradas possível
+    for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(' '),b=ws.slice(i).join(' '),m=Math.max(g.measureText(a).width,g.measureText(b).width);if(m<best){best=m;lines=[a,b]}}}
+  const lh=76,w=Math.max(...lines.map(s=>g.measureText(s).width))+64,h=lines.length*lh+36,k=c[0]===0?1:out(p(t,c[0],c[0]+.16));
+  const y=(c[0]===36.4?1445:1390)-h/2+(1-k)*22;R(W/2-w/2,y,w,h,INK);
+  lines.forEach((s,i)=>T(s,W/2,y+18+lh*i+57,60,PAPER,'A7','center'));
+}
+function tag(col){T('O ERRO MINÚSCULO',X0,262,36,col,'A7');T('Nº 1',W-X0,262,36,col,'A7','right')}
+
+// --- Prejuízo: a página enche de vermelho conforme o dinheiro some
+function loss(k,boxes=0){
+  const level=mix(H,150,k);
+  const body=c=>{tag(c);
+    digits(String(Math.floor(k*45)).padStart(2,'0')+':'+(k>=1?'00':String(Math.floor(k*45*60)%60).padStart(2,'0')),X0-6,430,120,c,86);
+    T('de pregão',X0+410,430,50,c,'A7');
+    T('−US$',X0-6,640,150,c);
+    const s=String(Math.floor(k*460));g.font='500px AB';
+    const sc=Math.min(1,930/g.measureText('460').width);T(s,X0-18,1030,500*sc,c);
+    T('MILHÕES',X0-6,1190,150*Math.min(1,1),c);
+  };
+  R(0,0,W,H,PAPER);body(INK);
+  g.save();g.beginPath();g.rect(0,level,W,H-level);g.clip();R(0,0,W,H,RED);body(PAPER);g.restore();
+  if(boxes>0)for(let i=0;i<8;i++){const q=out(p(boxes,i*.06,i*.06+.4));const s=76*q,cx=X0+38+i*120.5,cy=1275;R(cx-s/2,cy-s/2,s,s,i==7?PAPER:INK);if(i==7)T('8',cx,cy+19*q,54*q,RED,'AB','center')}
+}
+// --- Rack de 8 servidores
+const UY=i=>330+i*112;
+function unit(i,state,flash=0,t=0){
+  const y=UY(i),h=96,x=X0,w=W-2*X0,bad=state==='bad';
+  R(x,y,w,h,bad?RED:INK);
+  T(String(i+1),x+26,y+70,62,PAPER);
+  for(let v=0;v<9;v++)R(x+120+v*30,y+24,12,48,bad?'#B32512':'#46352D');
+  if(state==='new'){const q=out(flash);R(x+w-330*q-16,y+16,330*q,64,PAPER);if(q>.7)T('NOVO',x+w-181,y+64,46,INK,'AB','center')}
+  else if(state==='old'||bad){g.lineWidth=4;g.strokeStyle=PAPER;g.strokeRect(x+w-344,y+18,326,60);T('ANTIGO',x+w-181,y+64,46,PAPER,'AB','center')}
+}
+function cam(z,cx,cy){g.translate(W/2,820);g.scale(z,z);g.translate(-cx,-cy)}
+function rack(t){
+  const inst=i=>15.5+i*.3, z=mix(.34,1,out(p(t,9.4,10.6)));
+  R(0,0,W,H,PAPER);
+  g.save();cam(z,W/2,mix(UY(7)+48,UY(3)+104,out(p(t,9.4,10.6))));
+  for(let i=0;i<8;i++){
+    const show=i==7?1:out(p(t,9.5+(7-i)*.07,9.9+(7-i)*.07));if(!show)continue;
+    g.save();g.translate((1-show)*-1300,0);
+    if(i<7)unit(i,t>=inst(i)?'new':'plain',p(t,inst(i),inst(i)+.25));
+    else unit(7,t>=17.7?'bad':'plain');
+    // luzes piscando, ordens passando e contagem 1 a 8: a cena nunca fica parada
+    if(t>10.4&&t<17.7&&!(i<7&&t>=inst(i))){const s=Math.floor(t*9);for(let v=0;v<9;v++)if(rnd(s*13+i*31+v)>.6)R(X0+120+v*30,UY(i)+24,12,48,PAPER)}
+    if(t>11.8&&t<14){const s=Math.floor(t*5+i*.37),buy=rnd(s*7+i*3)>.5;R(W-X0-344,UY(i)+16,328,64,buy?'#46352D':RED);T(buy?'COMPRA':'VENDE',W-X0-181,UY(i)+64,46,PAPER,'AB','center')}
+    if(t>=14&&t<15.5&&t>=14+i*.16){R(X0,UY(i),96,96,PAPER);g.lineWidth=6;g.strokeStyle=INK;g.strokeRect(X0+3,UY(i)+3,90,90);T(String(i+1),X0+48,UY(i)+70,62,INK,'AB','center')}
+    g.restore();
+  }g.restore();tag(INK);
+}
+function notScene(t){
+  R(0,0,W,H,PAPER);
+  const word=(s,a,b)=>{if(t<a||t>=b)return;g.font='300px AB';const sz=300*920/g.measureText(s).width;const k=out(p(t,a,a+.18));
+    g.save();g.translate(W/2,800);g.scale(mix(1.25,1,k),mix(1.25,1,k));T(s,0,sz*.36,sz,INK,'AB','center');
+    const q=out(p(t,a+.55,a+.85));R(-490,-22,980*q,44,RED);g.restore()};
+  word('HACKER',4,5.4);word('GOLPE',5.4,6.8);
+  if(t>=6.8){const k=out(p(t,6.9,7.3));g.save();cam(.34*k,W/2,UY(7)+48);unit(7,'plain');g.restore();
+    const b=Math.floor((t-7.3)*3)%2===0&&t>7.3;R(W/2+100,820-8,16,16,b?RED:'#46352D')}
+  tag(INK);
+}
+function mails(t){
+  R(0,0,W,H,PAPER);tag(INK);
+  if(t<19.8){const k=out(p(t,18.5,18.7));T('CONFERIDO',X0-4,mix(660,640,k),140,INK);T('POR:',X0-4,790,140,INK);R(X0,990,W-2*X0,10,INK);
+    if(Math.floor((t-18.5)*4)%2===0)R(X0+10,870,12,96,RED);return}
+  const n=Math.floor(97*io(p(t,19.6,21.8))),dead=t>22.4;
+  T(String(n),X0-10,520,280,dead?RED:INK);T('e-mails',X0+430,450,72,INK,'A7');T(dead?'nenhuma reação':'de alerta',X0+430,520,54,dead?RED:INK,'A7');
+  for(let i=0;i<n;i++){const c=i%10,r=Math.floor(i/10),x=X0+c*93,y=580+r*68,w=80,h=54;
+    R(x,y,w,h,INK);g.strokeStyle=PAPER;g.lineWidth=4;g.beginPath();g.moveTo(x+4,y+5);g.lineTo(x+w/2,y+31);g.lineTo(x+w-4,y+5);g.stroke();
+    if(dead)R(x+w-15,y-5,20,20,RED)}
+}
+const NT=340;
+function orders(t){
+  if(t<25.2){R(0,0,W,H,INK);tag(PAPER);const k=out(p(t,24,24.2));g.save();g.translate(W/2,800);g.scale(mix(1.2,1,k),mix(1.2,1,k));T('9:30',0,130,400,PAPER,'AB','center');g.restore();return}
+  R(0,0,W,H,PAPER);
+  const shake=t<27.4?6*(1-p(t,25.2,25.9)):7*p(t,29.6,32),sx=(rnd(Math.floor(t*30))-.5)*2*shake,sy=(rnd(Math.floor(t*30)+99)-.5)*2*shake;
+  const up=io(p(t,26.9,27.5));
+  g.save();g.translate(sx,sy);
+  for(let i=0;i<NT;i++){
+    const f=i/NT,born=27.5+4.6*Math.pow(f,.5);if(t<born)continue;
+    const q=Math.pow(p(t,born,born+.42),1.6),col=i%8,row=Math.floor(i/8);
+    const tx=col*138+20+(rnd(i)-.5)*50,ty=H-50-row*37+(rnd(i+500)-.5)*22;
+    const x=mix(W/2-75,tx,Math.sqrt(q)),y=mix(480,ty,q),a=(rnd(i+900)-.5)*.5*q;
+    g.save();g.translate(x+70,y+26);g.rotate(a);const buy=rnd(i+77)>.5;
+    R(-78,-28,156,56,PAPER);R(-74,-24,148,48,buy?INK:RED);T(buy?'COMPRA':'VENDE',0,11,30,PAPER,'AB','center');g.restore();
+  }
+  const uy=mix(760,360,up);g.save();g.translate(0,uy-UY(7));unit(7,(t<25.6&&Math.floor(t*12)%2)?'plain':'bad');g.restore();
+  if(t>27.5){const k=out(p(t,27.5,27.8));g.save();g.globalAlpha=k;R(X0-30,500,W-2*X0+60,mix(190,400,out(p(t,29.5,29.8))),PAPER);
+    T('212',X0,650,150,INK);T('pedidos de clientes',X0+330,650,52,INK,'A7');
+    if(t>29.6){const q=io(p(t,29.6,31.4)),s=fmt(4e6*q);g.font='190px AB';const sz=190*905/g.measureText('4.000.000').width;T(s,X0-4,810,sz,RED);T(q>=1?'e contando: ordens enviadas':'ordens enviadas',X0,875,48,INK,'A7')}g.restore()}
+  g.restore();tag(INK);
+}
+function draw(t){
+  g.setTransform(1,0,0,1,0,0);
+  if(t<4)loss(out(p(t,.08,2.3)));
+  else if(t<9.4)notScene(t);else if(t<18.5)rack(t);else if(t<24)mails(t);else if(t<32.5)orders(t);
+  else if(t<39.7)loss(io(p(t,32.5,35)),t>36.4?t-36.4:0);
+  else loss(1-io(p(t,39.8,41.8)));   // rebobina até o quadro 0: o vídeo recomeça sem emenda
+  caption(t);
+}
+window.ready=Promise.all([document.fonts.load('60px AB'),document.fonts.load('60px A7')]).then(()=>draw(0));
+if(!location.search.includes('render'))ready.then(()=>{const s=performance.now();(function f(){draw(((performance.now()-s)/1000)%DUR);requestAnimationFrame(f)})()});
+</script></html>
